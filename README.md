@@ -18,7 +18,8 @@ cd llama.cpp
 # 2. Apply all Kepler/CUDA 10.2 patches
 python3 ~/kepler-patch-all.py
 
-# 3. Set environment (CRITICAL — prevents CUDA 11.4 headers from leaking in)
+# 3. Set environment (CRITICAL — prevents CUDA 11.x headers from leaking in)
+#    LD_LIBRARY_PATH only needed during build; rpath bakes it into binaries
 export CUDA_HOME=/usr/local/cuda-10.2
 export CUDA_PATH=/usr/local/cuda-10.2
 export LD_LIBRARY_PATH=/usr/local/cuda-10.2/lib64
@@ -33,7 +34,9 @@ cmake .. \
   -DCMAKE_C_COMPILER=/home/fcheung/gcc-8/bin/gcc \
   -DCMAKE_CXX_COMPILER=/home/fcheung/gcc-8/bin/g++ \
   -DGGML_CUDA_FA=OFF \
-  -DCMAKE_BUILD_TYPE=Release
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_RPATH="/usr/local/cuda-10.2/lib64" \
+  -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON
 
 # 5. Build (takes 20-40 minutes for CUDA files)
 make -j$(nproc)
@@ -78,6 +81,7 @@ All quantized inference paths (Q4_0, Q4_K, Q5_K, Q8_0, etc.), FP32 matmul, parti
 
 ```bash
 # With 2GB VRAM, use small models with partial offload
+# No LD_LIBRARY_PATH needed — rpath is baked into binaries
 ./build/bin/llama-cli \
   -m model-q4_0.gguf \
   -ngl 10 \

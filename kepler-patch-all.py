@@ -513,7 +513,7 @@ BUILD INSTRUCTIONS
 
 export CUDA_HOME=/usr/local/cuda-10.2
 export CUDA_PATH=/usr/local/cuda-10.2
-export LD_LIBRARY_PATH=/usr/local/cuda-10.2/lib64
+export LD_LIBRARY_PATH=/usr/local/cuda-10.2/lib64  # needed during build only
 
 cd ~/llama.cpp
 rm -rf build && mkdir build && cd build
@@ -526,7 +526,9 @@ cmake .. \\
   -DCMAKE_C_COMPILER=/home/fcheung/gcc-8/bin/gcc \\
   -DCMAKE_CXX_COMPILER=/home/fcheung/gcc-8/bin/g++ \\
   -DGGML_CUDA_FA=OFF \\
-  -DCMAKE_BUILD_TYPE=Release
+  -DCMAKE_BUILD_TYPE=Release \\
+  -DCMAKE_INSTALL_RPATH="/usr/local/cuda-10.2/lib64" \\
+  -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON
 
 make -j$(nproc)
 ================================================================
